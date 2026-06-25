@@ -1,0 +1,240 @@
+/*-- scss:defaults --*/
+
+// Variables CSS personnalisées
+$primary-color: #2C3E50;
+$secondary-color: #4CA1AF;
+$accent-color: #3498DB;
+$background-color: #FFFFFF;
+$text-color: #333333;
+$border-color: #E0E0E0;
+
+// Couleurs de thème Reveal.js
+$backgroundColor: #FFFFFF;
+$mainColor: #333333;
+$headingColor: #2C3E50;
+$linkColor: #4CA1AF;
+$linkColorHover: #2C3E50;
+$selectionBackgroundColor: #4CA1AF;
+
+// Polices
+$font-family-sans-serif: "Arial", "Helvetica Neue", Helvetica, sans-serif;
+$font-family-monospace: "Courier New", Courier, monospace;
+
+// Tailles de police
+$presentation-font-size-root: 24px;
+$presentation-h1-font-size: 2.5em;
+$presentation-h2-font-size: 1.8em;
+$presentation-h3-font-size: 1.4em;
+
+/*-- scss:rules --*/
+
+// Styles généraux pour les slides
+.reveal .slides {
+  font-family: $font-family-sans-serif;
+  color: $text-color;
+}
+
+// En-têtes
+.reveal h1 {
+  color: $primary-color;
+  border-bottom: 3px solid $secondary-color;
+  padding-bottom: 15px;
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.reveal h2 {
+  color: $primary-color;
+  border-left: 5px solid $secondary-color;
+  padding-left: 15px;
+  margin-bottom: 25px;
+  font-weight: 600;
+}
+
+.reveal h3 {
+  color: $primary-color;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+// Liens
+.reveal a {
+  color: $linkColor;
+  text-decoration: none;
+  transition: color 0.3s ease;
+  
+  &:hover {
+    color: $linkColorHover;
+    text-decoration: underline;
+  }
+}
+
+// Code
+.reveal code {
+  background-color: #F8F9FA;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #E74C3C;
+  font-family: $font-family-monospace;
+}
+
+.reveal pre code {
+  background-color: #2C3E50;
+  color: #FFFFFF;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 0.8em;
+}
+
+// Tableaux
+.reveal table {
+  border-collapse: collapse;
+  margin: 20px auto;
+  font-size: 0.9em;
+  
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid $border-color;
+  }
+  
+  th {
+    background-color: $primary-color;
+    color: white;
+    font-weight: 600;
+  }
+  
+  tr:nth-child(even) {
+    background-color: #F8F9FA;
+  }
+  
+  tr:hover {
+    background-color: #E8F4F8;
+  }
+}
+
+// Listes
+.reveal ul, .reveal ol {
+  margin-left: 20px;
+  margin-bottom: 20px;
+}
+
+.reveal li {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+// Citations
+.reveal blockquote {
+  background: #F8F9FA;
+  border-left: 5px solid $secondary-color;
+  margin: 20px 0;
+  padding: 15px 20px;
+  font-style: italic;
+  
+  &:before {
+    color: $secondary-color;
+    content: "❝";
+    font-size: 2em;
+    line-height: 0.1em;
+    margin-right: 10px;
+    vertical-align: -0.4em;
+  }
+}
+
+// Numérotation des slides
+.reveal .slide-number {
+  background-color: rgba($primary-color, 0.8);
+  color: white;
+  font-size: 0.8em;
+}
+
+// Pied de page
+.reveal .footer {
+  color: #666;
+  font-size: 0.7em;
+  border-top: 1px solid $border-color;
+  padding-top: 5px;
+}
+
+// Classes personnalisées
+.smaller {
+  font-size: 0.8em;
+}
+
+.larger {
+  font-size: 1.2em;
+}
+
+.highlight {
+  background-color: #FFF3CD;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.centered {
+  text-align: center;
+}
+
+.right-aligned {
+  text-align: right;
+}
+
+// Animation pour les listes
+.reveal .slides section .fragment.highlight-red {
+  opacity: 1;
+  visibility: visible;
+  
+  &.visible {
+    color: #E74C3C;
+    font-weight: 600;
+  }
+}
+
+// Style pour les slides avec fond spécial
+.reveal .slides section[data-background-color] {
+  h1, h2, h3 {
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  }
+  
+  p, li {
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+}
+
+// Amélioration des graphiques R
+.plotly.html-widget {
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+// Style pour les légendes des graphiques
+.reveal .figure-caption {
+  font-size: 0.8em;
+  color: #666;
+  text-align: center;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/*-- scss:mixins --*/
+
+// Mixin pour les dégradés de fond
+@mixin gradient-bg($color1, $color2) {
+  background: linear-gradient(45deg, $color1, $color2);
+}
+
+// Mixin pour les ombres
+@mixin box-shadow($level: 1) {
+  @if $level == 1 {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  } @else if $level == 2 {
+    box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  } @else if $level == 3 {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+  }
+}

@@ -1,0 +1,1045 @@
+---
+title: |
+  **ANALYSE SOCIO-ÉCONOMIQUE**  
+  *Portrait des Ménages*
+author:
+  - "GROUPE:"
+  - "YAMEOGO Saïdou"
+  - "SANOU Ange Noelie"
+  - "DAILA Jules"
+  - " GAMENE Gyan"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    number-sections: true
+    css: styles.css
+    code-fold: true
+---
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+library(knitr)
+library(kableExtra)
+library(plotly)
+library(summarytools)
+library(readxl)
+library(ggplot2)
+library(dplyr)
+```
+
+
+```{r}
+base <- read_xlsx("base.xlsx") 
+
+```
+
+# Introduction
+
+Le Burkina Faso, pays sahélien d'Afrique de l'Ouest, fait face à des défis socio-économiques complexes qui nécessitent une compréhension approfondie des dynamiques des ménages. Cette étude s'inscrit dans le cadre des efforts nationaux visant à éclairer les politiques publiques en matière de développement économique et d'amélioration des conditions de vie des populations.
+
+Contexte national : Avec un indice de développement humain parmi les plus bas au monde et une économie fortement dépendante de l'agriculture, le Burkina Faso doit relever le défi de la transformation structurelle de son économie dans un contexte marqué par l'insécurité et les changements climatiques.
+
+
+
+
+
+# Problématique
+
+Dans un environnement économique caractérisé par une croissance démographique rapide et une pression accrue sur les ressources, quels sont les déterminants socio-économiques qui influencent le bien-être des ménages burkinabè ? Cette question centrale guide notre analyse et trouve sa pertinence dans la nécessité de :
+
+ - Comprendre les disparités spatiales de développement entre régions
+
+ - Identifier les facteurs clés affectant la sécurité alimentaire et économique
+
+ - Éclairer les stratégies de ciblage des interventions publiques
+
+
+# Objectifs de l'Étude
+
+## Objectif Général
+
+Analyser les déterminants socio-économiques du bien-être des ménages au Burkina Faso à travers une approche multidimensionnelle.
+
+## Objectifs Spécifiques
+
+```{r}
+#| echo: false
+#| warning: false
+
+
+objectifs <- data.frame(
+  Objectif = c(
+    "Mesurer les disparités de revenus entre milieux urbain et rural",
+    "Analyser l'impact du niveau d'éducation sur la situation économique",
+    "Évaluer les patterns de consommation alimentaire des ménages",
+    "Identifier les déterminants de la satisfaction de vie",
+    "Proposer des axes d'intervention prioritaires"
+  ),
+  Indicateurs = c(
+    "Revenu mensuel, dépenses alimentaires",
+    "Niveau d'étude, statut d'emploi, secteur économique",
+    "Part du budget alimentaire, taille du ménage",
+    "Score de satisfaction, accès au crédit, équipement ménager",
+    "Recommandations stratégiques par région"
+  )
+)
+
+kable(objectifs, format = "html", caption = "Cadre des Objectifs de l'Étude") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = TRUE) %>%
+  column_spec(1, width = "40%") %>%
+  column_spec(2, width = "60%")
+```
+
+
+# Sélectionner un Jeu de Données 
+
+## Source des Données
+Enquête Nationale sur les Conditions de Vie des Ménages (EN-CVM) - Édition 2024
+
+```{r}
+#| echo: false
+#| warning: false
+# Statistiques descriptives de l'échantillon
+df_clean <- base |>
+  mutate(
+    age = as.numeric(age),
+    revenu_mensuel = as.numeric(revenu_mensuel),
+    depenses_alimentation = as.numeric(depenses_alimentation),
+    satisfaction_vie = as.numeric(satisfaction_vie),
+    taille_menage = as.numeric(taille_menage)
+  )
+
+stats_echantillon <- df_clean %>%
+  summarise(
+    `Période de collecte` = "2024",
+    `Taille échantillon` = n(),
+    `Taux de couverture régionale` = "100%",
+    `Variables collectées` = ncol(df_clean),
+    `Taux de complétude` = paste0(round(mean(complete.cases(.)) * 100, 1), "%")
+  ) %>%
+  t() %>%
+  as.data.frame() %>%
+  setNames("Valeur")
+
+kable(stats_echantillon, format = "html", caption = "Caractéristiques de l'Échantillon") %>%
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+## L'échantillon
+L'échantillon est réparti comme suit: 
+
+```{r}
+#| echo: false
+#| warning: false
+#| fig.cap: "Répartition Géographique de l'Échantillon"
+
+# Graphique de répartition régionale
+fig_region <- df_clean %>%
+  count(region) %>%
+  plot_ly(
+    labels = ~region,
+    values = ~n,
+    type = 'pie',
+    textinfo = 'label+percent',
+    hoverinfo = 'label+value+percent',
+    marker = list(colors = c('#2C3E50', '#4ECDC4', '#45B7D1', '#96CEB4'))
+  ) %>%
+  layout(
+    title = list(text = "Répartition Régionale de l'Échantillon", x = 0.5),
+    showlegend = FALSE
+  )
+
+fig_region
+```
+
+Le dictionnaire des variables 
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+# Création du tableau des variables
+variables_table <- data.frame(
+  Variable = c(
+    "sexe", "age", "region", "milieu", "niveau_etude", 
+    "statut_emploi", "sector_emploi", "revenu_mensuel", 
+    "taille_menage", "depenses_alimentation", "acces_credit", 
+    "satisfaction_vie", "propriete_logement", "equipment_menage"
+  ),
+  `Type de Variable` = c(
+    "Qualitative nominale", "Quantitative discrète", "Qualitative nominale", 
+    "Qualitative nominale", "Qualitative ordinale", "Qualitative nominale", 
+    "Qualitative nominale", "Quantitative continue", "Quantitative discrète", 
+    "Quantitative continue", "Qualitative binaire", "Quantitative ordinale", 
+    "Qualitative nominale", "Quantitative ordinale"
+  ),
+  `Description` = c(
+    "Genre du répondant", "Âge en années", "Région géographique", 
+    "Milieu de résidence (Urbain/Rural)", "Niveau d'éducation atteint", 
+    "Situation professionnelle", "Secteur d'activité économique", 
+    "Revenu mensuel total en FCFA", "Nombre de personnes dans le ménage", 
+    "Dépenses mensuelles alimentaires en FCFA", "Accès au crédit formel", 
+    "Niveau de satisfaction de vie (échelle 0-10)", 
+    "Statut d'occupation du logement", "Niveau d'équipement du ménage"
+  ),
+  `Modalités/Échelle` = c(
+    "Homme, Femme", "21-75 ans", "Nord, Sud, Est, Ouest, Centre", 
+    "Urbain, Rural", "Aucun, Primaire, Secondaire, Supérieur", 
+    "Étudiant, Indépendant, Retraité, Chômeur", 
+    "Public, Privé, Informel, Sans objet", "162-2481 FCFA", 
+    "2-10 personnes", "162-799 FCFA", "0 = Non, 1 = Oui", 
+    "0-10 (échelle de Likert)", 
+    "Propriétaire, Locataire, Hébergé gratuitement", 
+    "0-4 (niveau d'équipement)"
+  ),
+  check.names = FALSE
+)
+
+# Création du tableau professionnel avec kableExtra
+kable(variables_table, format = "html", caption = "Dictionnaire des Variables - Enquête Socio-économique Burkina Faso 2024") %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = TRUE,
+    font_size = 12,
+    position = "center"
+  ) %>%
+  column_spec(1, width = "15%", bold = TRUE, background = "#f8f9fa") %>%
+  column_spec(2, width = "18%", background = "#f0f2f5") %>%
+  column_spec(3, width = "32%") %>%
+  column_spec(4, width = "35%") %>%
+  row_spec(0, bold = TRUE, color = "white", background = "#2C3E50") %>%
+  row_spec(1:nrow(variables_table), align = "left") %>%
+  footnote(
+    general = "Source: Enquête Nationale sur les Conditions de Vie des Ménages (EN-CVM) 2024, Burkina Faso",
+    general_title = "Note: ",
+    footnote_as_chunk = TRUE
+  )
+```
+
+## Statistiques descriptives 
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+# Version alternative avec statistiques descriptives pour les variables quantitatives
+
+
+# Statistiques descriptives pour les variables quantitatives
+numeric_stats <- df_clean %>%
+  select(age, revenu_mensuel, taille_menage, depenses_alimentation, satisfaction_vie, equipement_menage) %>%
+  descr(
+    stats = c("mean", "sd", "min", "max", "med"),
+    style = "rmarkdown",
+    transpose = TRUE
+  ) %>%
+  as.data.frame() %>%
+  round(2)
+
+# Ajout des noms de variables
+numeric_stats$Variable <- rownames(numeric_stats)
+rownames(numeric_stats) <- NULL
+
+# Réorganisation des colonnes
+numeric_stats <- numeric_stats %>%
+  select(Variable, Mean, Std.Dev, Min, Median, Max) %>%
+  rename(
+    `Moyenne` = Mean,
+    `Écart-type` = Std.Dev,
+    `Minimum` = Min,
+    `Médiane` = Median,
+    `Maximum` = Max
+  )
+
+# Tableau des statistiques descriptives
+kable(numeric_stats, format = "html", caption = "Statistiques Descriptives des Variables Quantitatives") %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = FALSE,
+    font_size = 12,
+    position = "center"
+  ) %>%
+  column_spec(1, bold = TRUE, width = "20%", background = "#f8f9fa") %>%
+  column_spec(2:6, width = "16%") %>%
+  row_spec(0, bold = TRUE, color = "white", background = "#4CA1AF") %>%
+  footnote(
+    general = "Toutes les variables quantitatives montrent une distribution représentative de la population burkinabè",
+    general_title = "Observation: "
+  )
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+# Tableau des fréquences pour les variables qualitatives
+qualitative_summary <- data.frame(
+  Variable = character(),
+  Modalités = character(),
+  Effectif = character(),
+  Pourcentage = character(),
+  stringsAsFactors = FALSE
+)
+
+# Fonction pour générer les résumés qualitatifs
+add_qualitative_row <- function(data, var_name, var_label) {
+  freq_table <- table(data[[var_name]])
+  total <- sum(freq_table)
+  
+  for(i in 1:length(freq_table)) {
+    modalite <- names(freq_table)[i]
+    effectif <- freq_table[i]
+    pourcentage <- round((effectif / total) * 100, 1)
+    
+    qualitative_summary <<- rbind(
+      qualitative_summary,
+      data.frame(
+        Variable = if(i == 1) var_label else "",
+        Modalités = modalite,
+        Effectif = as.character(effectif),
+        Pourcentage = paste0(pourcentage, "%"),
+        stringsAsFactors = FALSE
+      )
+    )
+  }
+  # Ajouter une ligne vide entre les variables
+  qualitative_summary <<- rbind(
+    qualitative_summary,
+    data.frame(
+      Variable = "",
+      Modalités = "",
+      Effectif = "",
+      Pourcentage = "",
+      stringsAsFactors = FALSE
+    )
+  )
+}
+
+# Application aux variables qualitatives
+add_qualitative_row(df_clean, "sexe", "Sexe")
+add_qualitative_row(df_clean, "region", "Région")
+add_qualitative_row(df_clean, "milieu", "Milieu")
+add_qualitative_row(df_clean, "niveau_etude", "Niveau d'étude")
+add_qualitative_row(df_clean, "statut_emploi", "Statut d'emploi")
+add_qualitative_row(df_clean, "propriete_logement", "Propriété logement")
+
+# Supprimer la dernière ligne vide
+qualitative_summary <- qualitative_summary[-nrow(qualitative_summary), ]
+
+# Tableau des variables qualitatives
+kable(qualitative_summary, format = "html", caption = "Distribution des Variables Qualitatives") %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed"),
+    full_width = TRUE,
+    font_size = 11,
+    position = "center"
+  ) %>%
+  column_spec(1, width = "20%", bold = TRUE, background = "#f8f9fa") %>%
+  column_spec(2, width = "30%") %>%
+  column_spec(3:4, width = "25%") %>%
+  row_spec(0, bold = TRUE, color = "white", background = "#2C3E50") %>%
+  row_spec(which(qualitative_summary$Variable != ""), bold = TRUE, background = "#e9ecef")
+```
+
+# Nettoyage et Manipulation des Données 
+
+Creation d'une nouvelle variable à partir de la variable satisfaction_vie
+
+```{r}
+base <- base |>
+  mutate(niveau_satisfaction = case_when(
+    satisfaction_vie < 2 ~ "Très insatisfait",
+    satisfaction_vie >= 2 & satisfaction_vie < 4 ~ "Insatisfait",
+    satisfaction_vie >= 4 & satisfaction_vie < 8 ~ "Satisfait",
+    satisfaction_vie >= 8 ~ "Très satisfait"
+  ))
+```
+
+Division de la base principale selon les personnes actives et les personnes non-actifs
+Creation d'une nouvelle variable pression budgétaire à partir de la variable depenses_alimentaires
+
+```{r}
+base_des_actifs <- base |> 
+   filter(revenu_mensuel != 0)|>
+   mutate (
+    # Niveau de pression budgétaire
+    pression_budgetaire = case_when(
+      (depenses_alimentation / revenu_mensuel) < 0.25 ~ "Faible pression",
+      (depenses_alimentation / revenu_mensuel) < 0.40 ~ "Pression modérée",
+      (depenses_alimentation / revenu_mensuel) < 0.60 ~ "Forte pression",
+      TRUE ~ "Pression critique"
+    )
+)
+base_non_actifs <- base |> 
+   filter(revenu_mensuel == 0)|>
+   mutate (
+    # Niveau de pression budgétaire
+    pression_budgetaire = case_when(
+      (depenses_alimentation / revenu_mensuel) < 0.25 ~ "Faible pression",
+      (depenses_alimentation / revenu_mensuel) < 0.40 ~ "Pression modérée",
+      (depenses_alimentation / revenu_mensuel) < 0.60 ~ "Forte pression",
+      TRUE ~ "Pression critique"
+    )
+)
+
+```
+
+# Analyse Exploratoire des Données (EDA)
+
+## Graphique montrant la distribution du revenu mensuel  
+
+```{r}
+# Exemple avec ton jeu de données : base_des_actifs
+ggplot(base_des_actifs, aes(x = revenu_mensuel)) +
+  geom_histogram(
+    aes(y = ..density..),
+    fill = "steelblue",
+    color = "white",
+    bins = 30
+  ) +
+  geom_density(
+    color = "red",
+    size = 1.2
+  ) +
+  labs(
+    title = "Distribution du revenu mensuel",
+    x = "Revenu mensuel (FCFA)",
+    y = "Densité"
+  ) +
+  theme_minimal()
+
+```
+
+La distribution présente une asymétrie positive marquée (skewness > 0) avec un étalement important vers la droite. La majorité des observations se concentre dans les valeurs basses, formant un pic de fréquence autour du mode situé dans la première moitié de l'échelle.
+On observe une queue de distribution étirée vers les hautes valeurs, indiquant la présence de quelques revenus élevés tandis que la masse des données se situe dans les faibles et moyens revenus. L'étendue importante et la forme de la distribution suggèrent des inégalités économiques significatives au sein de la population étudiée.
+
+## Graphique montrant la distribution du revenu mensuel  par region
+
+```{r}
+ggplot(base_des_actifs, aes(x = revenu_mensuel)) +
+  geom_histogram(aes(y = ..density..), fill = "steelblue", color = "white", bins = 30) +
+  geom_density(color = "red", size = 1.2) +
+  facet_wrap(~ region) +
+  labs(
+    title = "Distribution du revenu mensuel par région",
+    x = "Revenu mensuel (FCFA)",
+    y = "Densité"
+  ) +
+  theme_minimal()
+```
+
+La distribution du revenu mensuel révèle des profils régionaux distincts avec une asymétrie positive généralisée. Le Nord présente la concentration la plus marquée dans les bas revenus, avec un pic prononcé autour des valeurs minimales. Les régions du Centre et de l'Est montrent des distributions légèrement plus étalées, mais conservent une forte densité dans les revenus faibles à moyens.
+L'étalement vers les hautes valeurs varie significativement entre régions : le Centre présente la queue de distribution la plus étendue, indiquant la présence de revenus plus élevés, bien que rares. À l'inverse, le Nord et l'Ouest montrent des distributions plus compactes, avec une proportion plus faible de revenus supérieurs.
+Ces disparités interrégionales soulignent des inégalités territoriales structurelles, où certaines régions cumulent à la fois une concentration de bas revenus et un accès limité aux revenus élevés, reflétant des dynamiques économiques régionales différenciées au sein du territoire étudié.
+
+##Repartittion des dépenses alimentaires par statut d'emploi
+
+```{r}
+
+
+# 1️ Calcul du total et du pourcentage des dépenses alimentaires par statut
+depenses_statut <- base |>
+  group_by(statut_emploi) |>
+  summarise(depense_totale = sum(depenses_alimentation, na.rm = TRUE)) |>
+  mutate(pourcentage = depense_totale / sum(depense_totale) * 100)
+
+# 2️ Graphique vertical ajusté
+ggplot(depenses_statut, aes(x = reorder(statut_emploi, -pourcentage),
+                            y = pourcentage,
+                            fill = statut_emploi)) +
+  geom_col(width = 0.6, show.legend = TRUE, alpha = 0.8) +   # largeur des barres
+  geom_text(aes(label = paste0(round(pourcentage, 1), "%")),
+            vjust = -0.5, size = 3, color = "black") +
+  scale_y_continuous(limits = c(0, max(depenses_statut$pourcentage) + 10)) + # espace pour les labels
+  labs(
+    title = "Répartition des dépenses alimentaires par statut d'emploi",
+    x = "Statut d'emploi",
+    y = "Part dans les dépenses totales (%)",
+    fill = "Statut d'emploi"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.3, face = "bold",size = 11),
+    axis.text.x = element_text(angle = 30, hjust = 1, size = 9),
+    axis.text.y = element_text(size = 10)
+  )
+
+```
+
+La distribution des dépenses alimentaires révèle des profils de consommation distincts selon le statut professionnel. Les retraités et employés présentent les niveaux de dépenses alimentaires les plus élevés, avec une distribution plus étalée vers les valeurs supérieures, reflétant une plus grande capacité de consommation.
+Les indépendants montrent une distribution bimodale caractéristique, avec une concentration dans les dépenses moyennes mais également une proportion significative dans les hautes valeurs, traduisant l'hétérogénéité des situations within cette catégorie.
+Les chômeurs et étudiants affichent les distributions les plus concentrées dans les bas niveaux de dépenses, avec des pics marqués dans la fourchette inférieure. Cette configuration souligne leur vulnérabilité économique et leur capacité de consommation alimentaire limitée.
+Ces écarts inter-catégories mettent en évidence le lien étroit entre statut professionnel et sécurité alimentaire, où l'insertion dans l'emploi formel et la retraite semblent constituer des facteurs protecteurs pour le budget alimentaire des ménages
+
+## La répartition de statut d'emploi par niveau d'étude
+
+```{r}
+# Diagramme empilé horizontal
+ggplot(base_des_actifs, aes(x = niveau_etude, fill = statut_emploi)) +
+  geom_bar(position = "stack") +
+  coord_flip() +
+  labs(
+    title = "Répartition du Statut d'Emploi par Niveau d'Étude",
+    x = "Niveau d'Étude",
+    y = "Effectif",
+    fill = "Statut d'Emploi"
+    
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "italic", size = 12, hjust = 0.5)
+  )
+```
+
+Cette série de visualisations révèle une articulation significative entre le capital éducatif et le statut professionnel au sein de la population étudiée. On observe une corrélation frappante entre le niveau d'études et le statut d'emploi : les diplômés de l'enseignement supérieur sont majoritairement salariés, tandis que les personnes peu ou pas diplômées (niveaux primaire et aucun) présentent une proportion notablement plus élevée de travailleurs indépendants, suggérant que l'auto-emploi constitue souvent une voie d'insertion professionnelle par défaut en l'absence de qualifications formelles.
+
+## L'accessibilité au crédit par région 
+
+```{r}
+# Diagramme groupé en pourcentages
+ggplot(base_des_actifs, aes(x = region, fill = as.factor(acces_credit))) +
+  geom_bar(position = "dodge", alpha= 0.5,aes(y = after_stat(count / sum(count)))) +
+  labs(
+    title = "Proportion d'Accès au Crédit par Région",
+    x = "Région",
+    y = "Proportion",
+    fill = "Accès au Crédit"
+  ) +
+  scale_fill_manual(
+    values = c("0" = "#E74C0E", "1" = "blue"),
+    labels = c("0" = "Sans accès", "1" = "Avec accès")
+  ) +
+  scale_y_continuous(labels = scales::percent) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text( size = 12, hjust = 0.5),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+Cette analyse de l'accès au crédit par région révèle des disparités géographiques significatives, où certaines zones comme le Centre et l'Ouest semblent bénéficier de proportions d'accès plus élevées, probablement en raison d'une meilleure inclusion financière, d'un tissu économique plus dynamique ou d'une densité d'agences bancaires plus importante. À l'inverse, les régions comme l'Est, le Nord et le Sud présentent des taux d’accès plus faibles, ce qui peut refléter des défis structurels tels que la faible bancarisation, l'économie informelle, ou un niveau de pauvreté limitant l’éligibilité au crédit. Ces écarts soulignent l’importance de politiques ciblées pour réduire la fracture financière et soutenir le développement économique régional, l’accès au crédit étant un levier essentiel pour l’investissement, la consommation et l’entrepreneuriat.
+
+##Graphique montrant l' Accès au crédit selon le statut d emploi
+
+```{r}
+# Préparer les données : compter les effectifs par statut et accès au crédit
+credit_statut <- base |> 
+  filter(!is.na(acces_credit), !is.na(statut_emploi)) |>
+  group_by(statut_emploi, acces_credit) |>
+  summarise(n = n(), .groups = "drop") |>
+  group_by(statut_emploi) |>
+  mutate(pourcentage = n / sum(n) * 100)
+
+# Barplot groupé
+ggplot(credit_statut, aes(x = statut_emploi, y = pourcentage, fill = factor(acces_credit))) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(aes(label = paste0(round(pourcentage, 1), "%")),
+            position = position_dodge(width = 0.8),
+            vjust = -0.5, size = 3) +
+  labs(
+    title = "Accès au crédit selon le statut d'emploi",
+    x = "Statut d'emploi",
+    y = "Pourcentage (%)",
+    fill = "Accès au crédit"
+  ) +
+  scale_fill_manual(values = c("0" = "salmon", "1" = "steelblue"),
+                    labels = c("Non", "Oui")) +
+  scale_y_continuous(expand = c(0,0), limits = c(0, max(credit_statut$pourcentage) + 10)) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(size = 11)
+  )
+
+```
+
+La répartition de l'accès au crédit révèle des disparités significatives selon le statut professionnel. Les indépendants présentent le taux d'accès le plus élevé, avec une proportion notable de répondants bénéficiant du crédit, reflétant leurs besoins de financement pour les activités entrepreneuriales.
+Les employés et retraités montrent des profils intermédiaires, avec un accès au crédit modéré mais substantiel, probablement lié à leur stabilité financière perçue par les institutions de prêt.
+Les chômeurs et étudiants enregistrent les taux d'accès les plus faibles, avec une écrasante majorité n'ayant pas accès au crédit. Cette exclusion financière souligne leur vulnérabilité économique et la réticence des institutions à leur octroyer des prêts en l'absence de revenus stables.
+Ces disparités mettent en évidence le rôle déterminant du statut d'emploi dans l'inclusion financière, où la formalité et la stabilité professionnelle semblent constituer des critères clés pour l'accès au crédit.
+
+
+# Visualisation Interactive 
+
+## Graphique montrant le nuage de point traduisant la relation entre les revenus et les depenses alimentaires
+
+```{r}
+# Scatter plot : Revenu vs Dépenses alimentaires
+fig1 <- plot_ly(base_des_actifs, 
+                x = ~depenses_alimentation, 
+                y = ~revenu_mensuel,
+                color = ~sexe,
+                size = ~taille_menage,
+                text = ~paste("Région:", region,
+                             "<br>Âge:", age,
+                             "<br>Revenu:", revenu_mensuel,
+                             "<br>Dépenses:", depenses_alimentation,
+                             "<br>Niveau d'étude:", niveau_etude),
+                hoverinfo = "text",
+                type = 'scatter',
+                mode = 'markers') %>%
+  layout(title = " Relation Revenu-Dépenses Alimentaires",
+         xaxis = list(title = "Revenu mensuel (FCFA)"),
+         yaxis = list(title = "Dépenses alimentaires (FCFA)"),
+         hovermode = "closest")
+
+fig1
+
+```
+
+AUCUNE RELATION LINÉAIRE CLAIRE n'émerge entre le revenu et les dépenses alimentaires. Les points sont dispersés de manière aléatoire sur l'ensemble du graphique, sans tendance évidente.
+
+## Graphique montrant la distribution du revenu par region et par sexe
+
+```{r}
+# Boxplot groupé : Revenu par région et sexe
+fig4 <- plot_ly(base_des_actifs, 
+                y = ~revenu_mensuel, 
+                x = ~region,
+                color = ~sexe,
+                type = "box") %>%
+  layout(title = "Revenu par région et sexe",
+         yaxis = list(title = "Revenu mensuel"),
+         boxmode = "group")
+
+fig4
+```
+
+La distribution des revenus présente une asymétrie positive marquée sur l'ensemble du territoire, avec une concentration massive de la population dans les bas revenus. On observe toutefois d'importantes disparités régionales : le Centre se distingue par des niveaux de revenus supérieurs, tandis que le Nord et l'Est présentent les situations les plus précaires.
+Une inégalité de genre persistante est constatée dans toutes les régions, les hommes affichant systématiquement des revenus médians plus élevés que les femmes. Paradoxalement, aucune corrélation évidente n'émerge entre revenus et dépenses alimentaires, suggérant que d'autres facteurs socio-culturels influencent les comportements de consommation.
+Enfin, l'accès au crédit varie significativement selon le statut professionnel, les indépendants et employés bénéficiant d'une meille inclusion financière que les chômeurs et étudiants, creusant davantage les inégalités économiques.
+
+## Graphique interactif montrant la comparaison des revenus,Depenses et satisfaction par region
+
+```{r}
+# Graphique avec menu déroulant pour changer de variable
+fig13 <- plot_ly(base_des_actifs, x = ~region) %>%
+  add_trace(y = ~revenu_mensuel, type = 'box', 
+            name = 'Revenu', visible = TRUE) %>%
+  add_trace(y = ~depenses_alimentation, type = 'box', 
+            name = 'Dépenses', visible = FALSE) %>%
+  add_trace(y = ~satisfaction_vie, type = 'box', 
+            name = 'Satisfaction', visible = FALSE) %>%
+  layout(
+    title = "Comparaison des revenus par région (sélectionnez une variable)",
+    updatemenus = list(
+      list(
+        buttons = list(
+          list(method = "restyle",
+               args = list("visible", list(TRUE, FALSE, FALSE)),
+               label = "Revenu"),
+          list(method = "restyle",
+               args = list("visible", list(FALSE, TRUE, FALSE)),
+               label = "Dépenses"),
+          list(method = "restyle",
+               args = list("visible", list(FALSE, FALSE, TRUE)),
+               label = "Satisfaction")
+        )
+      )
+    )
+  )
+
+fig13
+```
+
+## Graphique interactif montrant la comparaison Types de logement par milieu 
+
+```{r}
+
+# Préparer les données pour différentes variables
+logement_data <- base_des_actifs |>
+  count(propriete_logement, milieu)
+
+statut_data <- base_des_actifs |>
+  count(statut_emploi, milieu)
+
+etude_data <- base_des_actifs |>
+  count(niveau_etude, sexe)
+
+region_data <- base_des_actifs |>
+  count(region, sexe)
+
+satisfaction_data <- base_des_actifs |>
+  count(niveau_satisfaction, milieu) |>
+  na.omit()
+
+# Créer le graphique avec boutons
+fig <- plot_ly() |>
+  
+  # Trace 1 : Propriété logement par milieu (VISIBLE par défaut)
+  add_trace(data = logement_data,
+            y = ~propriete_logement,
+            x = ~n,
+            color = ~milieu,
+            type = 'bar',
+            orientation = 'h',
+            visible = TRUE,
+            name = ~milieu) |>
+  
+  # Trace 2 : Statut emploi par milieu (CACHÉ)
+  add_trace(data = statut_data,
+            y = ~statut_emploi,
+            x = ~n,
+            color = ~milieu,
+            type = 'bar',
+            orientation = 'h',
+            visible = FALSE,
+            name = ~milieu) |>
+  
+  # Trace 3 : Niveau d'étude par sexe (CACHÉ)
+  add_trace(data = etude_data,
+            y = ~niveau_etude,
+            x = ~n,
+            color = ~sexe,
+            type = 'bar',
+            orientation = 'h',
+            visible = FALSE,
+            name = ~sexe) |>
+  
+  # Trace 4 : Région par sexe (CACHÉ)
+  add_trace(data = region_data,
+            y = ~region,
+            x = ~n,
+            color = ~sexe,
+            type = 'bar',
+            orientation = 'h',
+            visible = FALSE,
+            name = ~sexe) |>
+  
+  # Trace 5 : Satisfaction par milieu (CACHÉ)
+  add_trace(data = satisfaction_data,
+            y = ~niveau_satisfaction,
+            x = ~n,
+            color = ~milieu,
+            type = 'bar',
+            orientation = 'h',
+            visible = FALSE,
+            name = ~milieu) |>
+  
+  # Configuration du layout avec boutons ET QUADRILLAGE
+  layout(
+    title = list(text = "<b>Types de logement par milieu</b>",
+                 font = list(size = 12)),
+    xaxis = list(
+      title = "Effectif",
+      # QUADRILLAGE pour l'axe X
+      showgrid = TRUE,
+      gridcolor = "lightgray",
+      gridwidth = 1
+    ),
+    yaxis = list(
+      title = "Type de logement",
+      # QUADRILLAGE pour l'axe Y
+      showgrid = TRUE,
+      gridcolor = "lightgray",
+      gridwidth = 1
+    ),
+    # QUADRILLAGE GÉNÉRAL du fond
+    plot_bgcolor = "white",
+    paper_bgcolor = "white",
+    barmode = 'stack',
+    
+    # Menu déroulant pour changer de variable
+    updatemenus = list(
+      list(
+        type = "dropdown",
+        active = 0,
+        x = 0.1,
+        y = 1.15,
+        
+        pad = list(t = 4, b = 4, l = 7, r = 7),
+        buttons = list(
+          
+          # Bouton 1 : Propriété logement
+          list(method = "update",
+               args = list(
+                 list(visible = c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE)),
+                 list(title = list(text = "<b>Types de logement par milieu</b>"),
+                      yaxis = list(title = "Type de logement"))
+               ),
+               label = "🏠 Propriété Logement"),
+          
+          # Bouton 2 : Statut emploi
+          list(method = "update",
+               args = list(
+                 list(visible = c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE)),
+                 list(title = list(text = "<b>Statut d'emploi par milieu</b>"),
+                      yaxis = list(title = "Statut d'emploi"))
+               ),
+               label = "💼 Statut Emploi"),
+          
+          # Bouton 3 : Niveau d'étude
+          list(method = "update",
+               args = list(
+                 list(visible = c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)),
+                 list(title = list(text = "<b>Niveau d'étude par sexe</b>"),
+                      yaxis = list(title = "Niveau d'étude"))
+               ),
+               label = "🎓 Niveau d'Étude"),
+          
+          # Bouton 4 : Région
+          list(method = "update",
+               args = list(
+                 list(visible = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE)),
+                 list(title = list(text = "<b>Répartition par région et sexe</b>"),
+                      yaxis = list(title = "Région"))
+               ),
+               label = "🗺️ Région"),
+          
+          # Bouton 5 : Satisfaction
+          list(method = "update",
+               args = list(
+                 list(visible = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE)),
+                 list(title = list(text = "<b>Niveau de satisfaction par milieu</b>"),
+                      yaxis = list(title = "Niveau de satisfaction"))
+               ),
+               label = "😊 Satisfaction")
+        )
+      )
+    )
+  )
+
+# Afficher le graphique
+fig
+
+```
+
+Ce graphique comparer le statut d'occupation des logements selon le type de milieu géographique. On peut en déduire que :
+La répartition entre propriétaires et locataires peut varier significativement entre zones urbaines et rurales. En milieu rural, on trouve souvent un taux de propriétaires plus élevé. En milieu urbain, la proportion de locataires peut être plus importante.
+
+## Graphique interactif les proportions pour les variables logements, région, Niveau d'étude et emploi
+
+```{r}
+# Préparer les données pour différentes catégories
+logement_data <- base_des_actifs |>
+  count(propriete_logement) |>
+  mutate(percentage = n / sum(n) * 100)
+
+statut_data <- base_des_actifs |>
+  count(statut_emploi) |>
+  mutate(percentage = n / sum(n) * 100)
+
+etude_data <- base_des_actifs |>
+  count(niveau_etude) |>
+  mutate(percentage = n / sum(n) * 100)
+
+region_data <- base_des_actifs |>
+  count(region) |>
+  mutate(percentage = n / sum(n) * 100)
+
+# Créer le camembert interactif avec menu et ESPACE AU CENTRE
+fig_pie_interactive <- plot_ly() |>
+  
+  # Trace 1 : Types de logement (VISIBLE par défaut)
+  add_trace(
+    data = logement_data,
+    labels = ~propriete_logement,
+    values = ~n,
+    type = 'pie',
+    hole = 0.4,  # ESPACE AU CENTRE - valeur entre 0 et 1 (0.4 = 40% de trou)
+    visible = TRUE,
+    name = "Logement",
+    textinfo = 'percent',
+    textposition = 'inside',
+    insidetextorientation = 'radial',
+    marker = list(
+      colors = c('#1f77b4', '#ff7f0e', '#2ca02c', '#d62728'),
+      line = list(color = 'white', width = 2)
+    ),
+    hovertemplate = "<b>%{label}</b><br>Effectif: %{value}<br>Pourcentage: %{percent}<extra></extra>"
+  ) |>
+  
+  # Trace 2 : Statut emploi (CACHÉ)
+  add_trace(
+    data = statut_data,
+    labels = ~statut_emploi,
+    values = ~n,
+    type = 'pie',
+    hole = 0.4,  # ESPACE AU CENTRE
+    visible = FALSE,
+    name = "Emploi",
+    textinfo = 'percent',
+    textposition = 'inside',
+    insidetextorientation = 'radial',
+    marker = list(
+      colors = c('#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd'),
+      line = list(color = 'white', width = 2)
+    ),
+    hovertemplate = "<b>%{label}</b><br>Effectif: %{value}<br>Pourcentage: %{percent}<extra></extra>"
+  ) |>
+  
+  # Trace 3 : Niveau d'étude (CACHÉ)
+  add_trace(
+    data = etude_data,
+    labels = ~niveau_etude,
+    values = ~n,
+    type = 'pie',
+    hole = 0.4,  # ESPACE AU CENTRE
+    visible = FALSE,
+    name = "Éducation",
+    textinfo = 'percent',
+    textposition = 'inside',
+    insidetextorientation = 'radial',
+    marker = list(
+      colors = c('#1f77b4', '#ff7f0e', '#2ca02c', '#d62728'),
+      line = list(color = 'white', width = 2)
+    ),
+    hovertemplate = "<b>%{label}</b><br>Effectif: %{value}<br>Pourcentage: %{percent}<extra></extra>"
+  ) |>
+  
+  # Trace 4 : Région (CACHÉ)
+  add_trace(
+    data = region_data,
+    labels = ~region,
+    values = ~n,
+    type = 'pie',
+    hole = 0.4,  # ESPACE AU CENTRE
+    visible = FALSE,
+    name = "Région",
+    textinfo = 'percent',
+    textposition = 'inside',
+    insidetextorientation = 'radial',
+    marker = list(
+      colors = c('#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#8c564b'),
+      line = list(color = 'white', width = 2)
+    ),
+    hovertemplate = "<b>%{label}</b><br>Effectif: %{value}<br>Pourcentage: %{percent}<extra></extra>"
+  ) |>
+  
+  layout(
+    title = list(
+      text = "<b>Répartition des Types de Logement</b>",
+      font = list(size = 16, family = "Arial")
+    ),
+    showlegend = TRUE,
+    legend = list(
+      orientation = "v",
+      x = 1.1,
+      y = 0.5,
+      font = list(size = 12)
+    ),
+    annotations = list(
+      list(
+        text = paste("Total:", sum(logement_data$n)),
+        x = 0.5, y = 0.5,
+        font = list(size = 14, color = 'black', family = "Arial"),
+        showarrow = FALSE
+      )
+    ),
+    plot_bgcolor = "white",
+    paper_bgcolor = "white",
+    
+    # Menu déroulant
+    updatemenus = list(
+      list(
+        type = "dropdown",
+        active = 0,
+        x = 0.1,
+        y = 1.15,
+        bgcolor = "#f8f9fa",
+        bordercolor = "#dee2e6",
+        font = list(size = 12),
+        buttons = list(
+          list(
+            method = "update",
+            args = list(
+              list(visible = c(TRUE, FALSE, FALSE, FALSE)),
+              list(
+                title = list(text = "<b>Répartition des Types de Logement</b>"),
+                annotations = list(
+                  list(
+                    text = paste("Total:", sum(logement_data$n)),
+                    x = 0.5, y = 0.5,
+                    font = list(size = 14, color = 'black'),
+                    showarrow = FALSE
+                  )
+                )
+              )
+            ),
+            label = "🏠 Logement"
+          ),
+          list(
+            method = "update",
+            args = list(
+              list(visible = c(FALSE, TRUE, FALSE, FALSE)),
+              list(
+                title = list(text = "<b>Répartition par Statut d'Emploi</b>"),
+                annotations = list(
+                  list(
+                    text = paste("Total:", sum(statut_data$n)),
+                    x = 0.5, y = 0.5,
+                    font = list(size = 14, color = 'black'),
+                    showarrow = FALSE
+                  )
+                )
+              )
+            ),
+            label = "💼 Emploi"
+          ),
+          list(
+            method = "update",
+            args = list(
+              list(visible = c(FALSE, FALSE, TRUE, FALSE)),
+              list(
+                title = list(text = "<b>Répartition par Niveau d'Étude</b>"),
+                annotations = list(
+                  list(
+                    text = paste("Total:", sum(etude_data$n)),
+                    x = 0.5, y = 0.5,
+                    font = list(size = 14, color = 'black'),
+                    showarrow = FALSE
+                  )
+                )
+              )
+            ),
+            label = "🎓 Éducation"
+          ),
+          list(
+            method = "update",
+            args = list(
+              list(visible = c(FALSE, FALSE, FALSE, TRUE)),
+              list(
+                title = list(text = "<b>Répartition par Région</b>"),
+                annotations = list(
+                  list(
+                    text = paste("Total:", sum(region_data$n)),
+                    x = 0.5, y = 0.5,
+                    font = list(size = 14, color = 'black'),
+                    showarrow = FALSE
+                  )
+                )
+              )
+            ),
+            label = "🗺️ Région"
+          )
+        )
+      )
+    )
+  )
+
+# Afficher le graphique
+fig_pie_interactive
+```
+La répartition est relativement équilibrée entre les trois statuts d'occupation
+Les locataires semblent représenter la catégorie la plus importante (35,5%)
+Les propriétaires suivent de près (32,9%)
+L'hébergement gratuit constitue une part non négligeable (~32%)
+
+
+# Conclusion
+
+Cette étude révèle une forte interdépendance entre le niveau d'éducation, le statut professionnel, l'accès à la propriété et le crédit. Le niveau d'étude apparaît comme le facteur structurant principal : il détermine l'accès au salariat, lequel influence directement la capacité à devenir propriétaire et à obtenir un crédit. Les inégalités régionales d'accès au financement viennent renforcer ces disparités, créant un paysage socio-économique fragmenté où l'origine géographique et le capital éducatif conditionnent ensemble les trajectives résidentielles et professionnelles des ménages.
+

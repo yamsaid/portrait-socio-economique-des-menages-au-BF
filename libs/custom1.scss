@@ -1,0 +1,472 @@
+/*-- scss:defaults --*/
+
+// Variables CSS personnalisées
+$primary-color: #2C3E50;
+$secondary-color: #4CA1AF;
+$accent-color: #3498DB;
+$success-color: #27AE60;
+$warning-color: #E67E22;
+$danger-color: #E74C3C;
+$background-color: #FFFFFF;
+$text-color: #333333;
+$border-color: #E0E0E0;
+$light-gray: #F8F9FA;
+$medium-gray: #6C757D;
+
+// Couleurs de thème Reveal.js
+$backgroundColor: #FFFFFF;
+$mainColor: #333333;
+$headingColor: #2C3E50;
+$linkColor: #4CA1AF;
+$linkColorHover: #2C3E50;
+$selectionBackgroundColor: #4CA1AF;
+
+// Polices
+$font-family-sans-serif: "Segoe UI", "Arial", "Helvetica Neue", Helvetica, sans-serif;
+$font-family-monospace: "Courier New", Courier, monospace;
+
+// Tailles de police
+$presentation-font-size-root: 24px;
+$presentation-h1-font-size: 2.5em;
+$presentation-h2-font-size: 1.8em;
+$presentation-h3-font-size: 1.4em;
+
+/*-- scss:rules --*/
+
+// Styles généraux pour les slides
+.reveal .slides {
+  font-family: $font-family-sans-serif;
+  color: $text-color;
+  text-align: left;
+}
+
+// En-têtes améliorés
+.reveal h1 {
+  color: $primary-color;
+  border-bottom: 4px solid $secondary-color;
+  padding-bottom: 15px;
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.reveal h2 {
+  color: $primary-color;
+  border-left: 6px solid $secondary-color;
+  padding-left: 20px;
+  margin-bottom: 25px;
+  font-weight: 600;
+  background: linear-gradient(90deg, rgba(76, 161, 175, 0.1) 0%, rgba(255,255,255,0) 100%);
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.reveal h3 {
+  color: $primary-color;
+  font-weight: 600;
+  margin-bottom: 20px;
+  border-bottom: 2px solid $light-gray;
+  padding-bottom: 8px;
+}
+
+// Tableaux PROFESSIONNELS améliorés
+.reveal table {
+  border-collapse: collapse;
+  margin: 25px auto;
+  font-size: 0.85em;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 95%;
+  
+  th {
+    background: linear-gradient(135deg, $primary-color 0%, lighten($primary-color, 10%) 100%);
+    color: white;
+    font-weight: 600;
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 0.95em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    
+    &:first-child {
+      border-top-left-radius: 12px;
+    }
+    
+    &:last-child {
+      border-top-right-radius: 12px;
+    }
+  }
+  
+  td {
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid lighten($border-color, 5%);
+    vertical-align: middle;
+    transition: background-color 0.3s ease;
+  }
+  
+  tr {
+    &:nth-child(even) {
+      background-color: lighten($light-gray, 2%);
+    }
+    
+    &:nth-child(odd) {
+      background-color: white;
+    }
+    
+    &:hover {
+      background-color: lighten($secondary-color, 45%);
+      transform: translateY(-1px);
+      transition: all 0.3s ease;
+    }
+    
+    &:last-child {
+      td {
+        border-bottom: none;
+        
+        &:first-child {
+          border-bottom-left-radius: 12px;
+        }
+        
+        &:last-child {
+          border-bottom-right-radius: 12px;
+        }
+      }
+    }
+  }
+  
+  // Style pour les cellules importantes
+  .highlight-cell {
+    background-color: lighten($warning-color, 40%) !important;
+    font-weight: 600;
+    color: darken($warning-color, 20%);
+  }
+  
+  .success-cell {
+    background-color: lighten($success-color, 50%) !important;
+    font-weight: 600;
+    color: darken($success-color, 20%);
+  }
+  
+  .danger-cell {
+    background-color: lighten($danger-color, 45%) !important;
+    font-weight: 600;
+    color: darken($danger-color, 20%);
+  }
+}
+
+// Tableaux compactes pour les données denses
+.reveal table.compact {
+  font-size: 0.75em;
+  
+  th, td {
+    padding: 10px 15px;
+  }
+}
+
+// Liens
+.reveal a {
+  color: $linkColor;
+  text-decoration: none;
+  border-bottom: 2px dotted $linkColor;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  
+  &:hover {
+    color: $linkColorHover;
+    border-bottom: 2px solid $linkColorHover;
+    text-decoration: none;
+  }
+}
+
+// Code
+.reveal code {
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #E74C3C;
+  font-family: $font-family-monospace;
+  border: 1px solid #DEE2E6;
+  font-weight: 500;
+}
+
+.reveal pre code {
+  background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+  color: #ECF0F1;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  border: 1px solid #34495E;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+// Listes améliorées
+.reveal ul, .reveal ol {
+  margin-left: 30px;
+  margin-bottom: 25px;
+}
+
+.reveal li {
+  margin-bottom: 12px;
+  line-height: 1.6;
+  padding-left: 10px;
+  
+  &::marker {
+    color: $secondary-color;
+    font-weight: bold;
+  }
+}
+
+.reveal ul li::marker {
+  content: "►";
+  color: $secondary-color;
+  font-size: 0.9em;
+}
+
+// Citations élégantes
+.reveal blockquote {
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  border-left: 6px solid $secondary-color;
+  margin: 25px 0;
+  padding: 25px 30px;
+  font-style: italic;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  position: relative;
+  
+  &:before {
+    color: $secondary-color;
+    content: "❝";
+    font-size: 3em;
+    position: absolute;
+    left: 15px;
+    top: 10px;
+    opacity: 0.3;
+  }
+  
+  p {
+    margin: 0;
+    padding-left: 20px;
+    color: $medium-gray;
+  }
+}
+
+// Numérotation des slides stylisée
+.reveal .slide-number {
+  background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
+  color: white;
+  font-size: 0.8em;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+// Pied de page
+.reveal .footer {
+  color: $medium-gray;
+  font-size: 0.7em;
+  border-top: 1px solid $border-color;
+  padding-top: 8px;
+  font-weight: 500;
+}
+
+/*-- scss:classes personnalisées --*/
+
+// Classes utilitaires
+.smaller {
+  font-size: 0.75em;
+}
+
+.larger {
+  font-size: 1.2em;
+}
+
+.highlight {
+  background: linear-gradient(120deg, transparent 0%, lighten($warning-color, 40%) 50%, transparent 100%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: darken($warning-color, 20%);
+}
+
+.centered {
+  text-align: center;
+}
+
+.right-aligned {
+  text-align: right;
+}
+
+.text-primary {
+  color: $primary-color !important;
+  font-weight: 600;
+}
+
+.text-success {
+  color: $success-color !important;
+  font-weight: 600;
+}
+
+.text-warning {
+  color: $warning-color !important;
+  font-weight: 600;
+}
+
+.text-danger {
+  color: $danger-color !important;
+  font-weight: 600;
+}
+
+// Badges
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  &.badge-primary {
+    background: linear-gradient(135deg, $primary-color, lighten($primary-color, 10%));
+    color: white;
+  }
+  
+  &.badge-success {
+    background: linear-gradient(135deg, $success-color, lighten($success-color, 10%));
+    color: white;
+  }
+  
+  &.badge-warning {
+    background: linear-gradient(135deg, $warning-color, lighten($warning-color, 10%));
+    color: white;
+  }
+}
+
+// Cartes pour les contenus
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin: 20px 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border: 1px solid $border-color;
+  
+  .card-header {
+    border-bottom: 2px solid $light-gray;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    
+    h3 {
+      margin: 0;
+      color: $primary-color;
+      border: none;
+      padding: 0;
+    }
+  }
+}
+
+// Grilles pour les mises en page
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+// Slides spéciales
+.reveal .slides section[data-background-gradient] {
+  h1, h2, h3, h4, h5, h6 {
+    color: white;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+  }
+  
+  p, li, td {
+    color: white;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+  }
+  
+  table {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    
+    th {
+      background: rgba(255,255,255,0.2);
+    }
+    
+    td {
+      background: rgba(255,255,255,0.05);
+    }
+  }
+}
+
+// Animation pour les fragments
+.reveal .fragment {
+  transition: all 0.3s ease;
+  
+  &.fade-in {
+    opacity: 0;
+    
+    &.visible {
+      opacity: 1;
+    }
+  }
+  
+  &.highlight-red {
+    opacity: 1;
+    
+    &.visible {
+      color: $danger-color;
+      font-weight: 700;
+      transform: scale(1.05);
+    }
+  }
+  
+  &.highlight-green {
+    opacity: 1;
+    
+    &.visible {
+      color: $success-color;
+      font-weight: 700;
+      transform: scale(1.05);
+    }
+  }
+}
+
+/*-- scss:mixins --*/
+
+@mixin gradient-bg($color1, $color2) {
+  background: linear-gradient(135deg, $color1, $color2);
+}
+
+@mixin box-shadow($level: 1) {
+  @if $level == 1 {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  } @else if $level == 2 {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  } @else if $level == 3 {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+}
+
+@mixin card-style {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border: 1px solid $border-color;
+}
